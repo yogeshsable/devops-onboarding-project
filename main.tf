@@ -61,8 +61,25 @@ module "sqs" {
 }
 
 module "consumer_lambda" {
-  source        = "./modules/lambda-consumer"
-  function_name = "sqs-consumer"
-  queue_arn     = module.sqs.queue_arn
+  source = "./modules/lambda-consumer"
+
+  function_name = "lambda-consumer"
+
+  queue_arn   = module.sqs.queue_arn
+  bucket_name = module.s3_bucket.bucket_name
+  bucket_arn  = module.s3_bucket.bucket_arn
+}
+
+
+resource "aws_sns_topic_subscription" "sns_to_sqs" {
+  topic_arn = module.sns.topic_arn
+  protocol  = "sqs"
+  endpoint  = module.sqs.queue_arn
+}
+
+module "s3_bucket" {
+  source = "./modules/s3"
+
+  bucket_name = "devops-onboarding-events-bucket"
 }
 
